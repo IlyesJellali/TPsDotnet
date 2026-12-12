@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Nouvelle location";
+}
+
+<h1>Nouvelle location</h1>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label for="movieId" class="form-label">Film (disponibles uniquement)</label>
+                <select id="movieId" name="movieId" class="form-select" asp-items="@((IEnumerable<SelectListItem>)ViewBag.Movies)">
+                    <option value="0">-- Choisir un film --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="customerId" class="form-label">Client</label>
+                <select id="customerId" name="customerId" class="form-select" asp-items="@((IEnumerable<SelectListItem>)ViewBag.Customers)">
+                    <option value="0">-- Choisir un client --</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Louer</button>
+            <a class="btn btn-link" asp-action="Index">Retour</a>
+        </form>
+    </div>
+</div>

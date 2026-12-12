@@ -1,0 +1,36 @@
+@model Movie
+
+@{
+    ViewData["Title"] = "Nouveau film";
+}
+
+<h1>Nouveau film</h1>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GenreId" class="form-label"></label>
+                <select asp-for="GenreId" class="form-select" asp-items="@((IEnumerable<SelectListItem>)ViewBag.Genres)">
+                    <option value="00000000-0000-0000-0000-000000000000">-- Choisir un genre --</option>
+                </select>
+                <span asp-validation-for="GenreId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Créer</button>
+            <a class="btn btn-link" asp-action="Index">Retour à la liste</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

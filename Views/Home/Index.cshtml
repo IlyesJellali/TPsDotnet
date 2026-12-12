@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "TP1 à TP3";
+}
+
+<div class="my-4">
+    <h1 class="display-6">TP1 à TP3 &ndash; ASP.NET Core MVC, EF Core, relations et seed data</h1>
+    <p class="text-muted">
+        Catalogue (<code>CinemaDbTp3</code>), location (<code>CinemaRentalDbTp3</code>) et avis (MongoDB, <code>CinemaReviewsTp3</code>).
+    </p>
+
+    <div class="list-group">
+        <a class="list-group-item list-group-item-action" asp-controller="Customer" asp-action="Index">
+            <strong>Clients</strong> &ndash; <code>Include</code> contre <code>Select</code>, SQL généré, formulaire d'ajout
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="Movie" asp-action="Index">
+            <strong>Films</strong> &ndash; CRUD, genre affiché par son nom, tri et pagination
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="Movie" asp-action="Details" asp-route-id="1">
+            <strong>Détails d'un film</strong> &ndash; bouton « Louer » (deux bases), note moyenne et avis (MongoDB)
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="Rental" asp-action="Index">
+            <strong>Locations</strong> &ndash; liste et retour des films
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="Genre" asp-action="Index">
+            <strong>Genres</strong> &ndash; données issues de <code>genres.json</code>
+        </a>
+    </div>
+</div>

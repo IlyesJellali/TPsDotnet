@@ -1,0 +1,48 @@
+@model IEnumerable<CustomerRowViewModel>
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<h1>Clients</h1>
+
+<p class="d-flex gap-2 align-items-center">
+    <a class="btn btn-primary" asp-action="Create">Nouveau client</a>
+    <span class="text-muted ms-3">Méthode :</span>
+    <a asp-action="Index">Include</a> |
+    <a asp-action="IndexLight">Select vers un ViewModel</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>E-mail</th>
+            <th>Abonnement</th>
+            <th>Remise</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Email</td>
+                <td>@item.MembershipName</td>
+                <td>@item.DiscountPercent %</td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="text-center text-muted">Aucun client.</td></tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.Sql is string sql)
+{
+    <details class="mt-4">
+        <summary>SQL généré &ndash; @ViewBag.Method</summary>
+        <pre class="border rounded p-3 bg-light mt-2" style="white-space: pre-wrap;">@sql</pre>
+    </details>
+}

@@ -1,0 +1,28 @@
+@model MovieCustomerViewModel
+
+@{
+    ViewData["Title"] = "Réservations";
+}
+
+<h1>@Model.Movie.Name</h1>
+
+<h2 class="h4">Clients ayant réservé ce film</h2>
+
+@if (Model.Customers.Count == 0)
+{
+    <p class="text-muted">Aucun client n'a ce film en location.</p>
+}
+else
+{
+    <ul>
+        @foreach (var customer in Model.Customers)
+        {
+            <li>@customer.Name</li>
+        }
+    </ul>
+}
+
+<p>
+    <a asp-action="Details" asp-route-id="@Model.Movie.Id">Détails du film</a> |
+    <a asp-action="Index">Retour à la liste</a>
+</p>

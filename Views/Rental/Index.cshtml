@@ -1,0 +1,46 @@
+@model IEnumerable<RentalRowViewModel>
+
+@{
+    ViewData["Title"] = "Locations";
+}
+
+<h1>Locations</h1>
+
+<p class="text-muted">
+    Les locations et les clients sont dans <code>CinemaRentalDb</code> (schéma <code>rental</code>),
+    les films dans <code>CinemaDb</code> : deux contextes, deux bases.
+</p>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Nouvelle location</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Film</th>
+            <th>Client</th>
+            <th>Loué le</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MovieName</td>
+                <td>@item.CustomerName</td>
+                <td>@item.RentedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="text-end">
+                    <form asp-action="Return" asp-route-id="@item.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Retourner</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="text-center text-muted">Aucune location en cours.</td></tr>
+        }
+    </tbody>
+</table>
