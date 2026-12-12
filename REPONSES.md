@@ -131,7 +131,7 @@ CREATE TABLE [AspNetUsers] (
 
 ### Q7. Inverser UseAuthentication() et UseAuthorization()
 
-Avec `UseAuthorization()` avant `UseAuthentication()`, le middleware d'autorisation passe alors que le cookie n'a pas encore été lu : pour lui l'utilisateur est toujours anonyme. Toutes les pages avec `[Authorize]` (Mes locations, Genre/Create...) redirigent vers la page de connexion, même juste après s'être connecté : on tourne en boucle entre la page demandée et le login. Les pages anonymes (catalogue, détails) marchent toujours, et la barre du haut affiche quand même « Bonjour ... », parce que l'authentification est faite juste après, avant d'afficher la vue. Il faut donc l'ordre : `UseRouting`, `UseAuthentication`, `UseAuthorization`, puis les endpoints.
+Testé en inversant les deux lignes dans Program.cs. Avec `UseAuthorization()` avant `UseAuthentication()`, le middleware d'autorisation passe alors que le cookie n'a pas encore été lu : pour lui l'utilisateur est toujours anonyme. Toutes les pages avec `[Authorize]` (Mes locations, Utilisateurs...) redirigent vers la page de connexion. On s'est connecté avec un compte client depuis cette page : la connexion réussit, on est renvoyé vers Mes locations... et on retombe sur la page de connexion, en boucle. Les pages anonymes (catalogue, détails) marchent toujours, et la barre du haut affiche quand même « Bonjour etudiant@cinema.tn », parce que l'authentification est faite juste après, avant d'afficher la vue ([capture](captures/13-q7-ordre-inverse.png)). Il faut donc l'ordre : `UseRouting`, `UseAuthentication`, `UseAuthorization`, puis les endpoints.
 
 ### Mot de passe de l'admin (User Secrets)
 
