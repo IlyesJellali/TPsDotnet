@@ -4,9 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspcorecinematp4-5d0c9a52-7f3e-4b8a-9a61-2c4e8f1b7d30</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -20,7 +23,7 @@
     <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
   </ItemGroup>
 
-  <!-- Sans cela, genres.json n'est pas copié dans bin/ et la lecture du seed échoue. -->
+  <!-- pour que genres.json soit copié dans bin/ (lu par le seed) -->
   <ItemGroup>
     <None Update="Data\Seed\genres.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

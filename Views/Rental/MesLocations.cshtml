@@ -1,0 +1,40 @@
+@model MyRentalsViewModel
+
+@{
+    ViewData["Title"] = "Mes locations";
+}
+
+<h1>Mes locations</h1>
+
+@if (!Model.History.Any())
+{
+    <p class="text-muted">Vous n'avez encore loué aucun film. <a asp-controller="Movie" asp-action="Index">Voir le catalogue</a></p>
+}
+else
+{
+    <h2 class="h5">Dernières locations</h2>
+    <ul class="mb-4">
+        @foreach (var item in Model.LastRentals)
+        {
+            <li>@item.MovieName (@item.RentedAt.ToLocalTime().ToString("dd/MM/yyyy"))</li>
+        }
+    </ul>
+
+    <h2 class="h5">Historique</h2>
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Film</th><th>Loué le</th><th>Rendu le</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.History)
+            {
+                <tr>
+                    <td>@item.MovieName</td>
+                    <td>@item.RentedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(item.ReturnedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "en cours")</td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@item.RentalId">Détails</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
