@@ -2,7 +2,7 @@ using AspCoreCinemaTP4.Models;
 
 namespace AspCoreCinemaTP4.ViewModels
 {
-    // un film + ses avis et leur moyenne + les clients pour la location
+    // un film + ses avis et leur moyenne
     public class MovieDetailsViewModel
     {
         public Movie Movie { get; set; } = new();
@@ -13,8 +13,5 @@ namespace AspCoreCinemaTP4.ViewModels
 
         // message si MongoDB ne répond pas ou si un avis est illisible
         public string? ReviewsError { get; set; }
-
-        // clients proposés pour le bouton Louer
-        public List<Customer> Customers { get; set; } = new();
     }
 }

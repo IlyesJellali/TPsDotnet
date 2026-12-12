@@ -1,0 +1,72 @@
+@model StatsViewModel
+
+@{
+    ViewData["Title"] = "Statistiques";
+}
+
+<h1>Statistiques</h1>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h2 class="h5">Nombre de films par genre (6)</h2>
+        <table class="table table-sm">
+            @foreach (var item in Model.CountByGenre)
+            {
+                <tr><td>@item.GenreName</td><td class="text-end">@item.MovieCount</td></tr>
+            }
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5">Films les plus loués (10)</h2>
+        <table class="table table-sm">
+            @foreach (var item in Model.MostRented)
+            {
+                <tr><td>@item.MovieName</td><td class="text-end">@item.RentalCount location(s)</td></tr>
+            }
+            @if (!Model.MostRented.Any())
+            {
+                <tr><td class="text-muted">Aucune location.</td></tr>
+            }
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5">Films jamais loués (11)</h2>
+        <ul>
+            @foreach (var movie in Model.NeverRented)
+            {
+                <li>@movie.Name</li>
+            }
+        </ul>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5">Moyenne de locations par client (12)</h2>
+        <p class="fs-4">@Model.AverageRentalsPerCustomer.ToString("0.00")</p>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5">Films par nom puis genre (2)</h2>
+        <ul>
+            @foreach (var movie in Model.SortedMovies)
+            {
+                <li>@movie.Name <span class="text-muted">(@movie.Genre?.Name)</span></li>
+            }
+        </ul>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h5">Liste projetée en MovieListItemVm (5)</h2>
+        <table class="table table-sm">
+            @foreach (var item in Model.MovieList)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.GenreName</td>
+                    <td>@(item.IsAvailable ? "disponible" : "loué")</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>

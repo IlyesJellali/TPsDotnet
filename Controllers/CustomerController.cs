@@ -1,64 +1,38 @@
-using AspCoreCinemaTP4.Data;
 using AspCoreCinemaTP4.Models;
-using AspCoreCinemaTP4.ViewModels;
+using AspCoreCinemaTP4.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace AspCoreCinemaTP4.Controllers
 {
+    // pages Clients du TP3, réservées à l'admin
+    [Authorize(Roles = Roles.Admin)]
     public class CustomerController : Controller
     {
-        private readonly RentalDbContext _db;
+        private readonly ICustomerService _customers;
         private readonly IHostEnvironment _env;
 
-        public CustomerController(RentalDbContext db, IHostEnvironment env)
+        public CustomerController(ICustomerService customers, IHostEnvironment env)
         {
-            _db = db;
+            _customers = customers;
             _env = env;
         }
 
-        // GET: /Customer
-        // méthode 1 : Include (on charge les clients avec leur abonnement)
+        // GET: /Customer (méthode 1 : Include)
         public async Task<IActionResult> Index()
         {
-            var query = _db.Customers
-                .AsNoTracking()
-                .Include(c => c.MembershipType)
-                .OrderBy(c => c.Name);
-
-            ShowSql(query.ToQueryString(), "Include (entités complètes)");
-
-            var customers = await query.ToListAsync();
-            var rows = customers.Select(c => new CustomerRowViewModel
-            {
-                Name = c.Name,
-                Email = c.Email,
-                MembershipName = c.MembershipType?.Name ?? "",
-                DiscountPercent = c.MembershipType?.DiscountPercent ?? 0
-            }).ToList();
-
-            return View(rows);
+            var result = await _customers.GetWithIncludeAsync();
+            ShowSql(result.Sql, "Include (entités complètes)");
+            return View(result.Rows);
         }
 
-        // GET: /Customer/IndexLight
-        // méthode 2 : Select vers un ViewModel (seulement les colonnes affichées)
+        // GET: /Customer/IndexLight (méthode 2 : Select vers un ViewModel)
         public async Task<IActionResult> IndexLight()
         {
-            var query = _db.Customers
-                .AsNoTracking()
-                .OrderBy(c => c.Name)
-                .Select(c => new CustomerRowViewModel
-                {
-                    Name = c.Name,
-                    Email = c.Email,
-                    MembershipName = c.MembershipType!.Name,
-                    DiscountPercent = c.MembershipType.DiscountPercent
-                });
-
-            ShowSql(query.ToQueryString(), "Select vers un ViewModel (colonnes utiles seulement)");
-
-            return View("Index", await query.ToListAsync());
+            var result = await _customers.GetWithSelectAsync();
+            ShowSql(result.Sql, "Select vers un ViewModel (colonnes utiles seulement)");
+            return View("Index", result.Rows);
         }
 
         // GET: /Customer/Create
@@ -74,7 +48,7 @@ namespace AspCoreCinemaTP4.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name,Email,MembershipTypeId")] Customer c)
         {
-            if (!await _db.MembershipTypes.AnyAsync(m => m.Id == c.MembershipTypeId))
+            if (!await _customers.MembershipExistsAsync(c.MembershipTypeId))
                 ModelState.AddModelError(nameof(Customer.MembershipTypeId), "Ce type d'abonnement n'existe pas.");
 
             if (!ModelState.IsValid)
@@ -90,24 +64,22 @@ namespace AspCoreCinemaTP4.Controllers
                 return View(c);
             }
 
-            _db.Customers.Add(c);
-            await _db.SaveChangesAsync();
+            await _customers.CreateAsync(c);
             TempData["Success"] = $"Le client « {c.Name} » a été ajouté.";
             return RedirectToAction(nameof(Index));
         }
 
         private async Task LoadMembershipsAsync(int? selectedId = null)
         {
-            ViewBag.Memberships = await _db.MembershipTypes
-                .AsNoTracking()
-                .OrderBy(m => m.Id)
+            var memberships = await _customers.GetMembershipTypesAsync();
+            ViewBag.Memberships = memberships
                 .Select(m => new SelectListItem
                 {
                     Text = m.Name,
                     Value = m.Id.ToString(),
                     Selected = selectedId == m.Id
                 })
-                .ToListAsync();
+                .ToList();
         }
 
         // affiche le SQL généré dans la page (seulement en développement)

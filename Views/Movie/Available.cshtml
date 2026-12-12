@@ -1,0 +1,67 @@
+@model AvailableMoviesViewModel
+
+@{
+    ViewData["Title"] = "Films disponibles";
+    var tropTot = Model.SqlToListTropTot is not null;
+
+    string NextSort(string column) => Model.SortOrder == column ? column + "_desc" : column;
+}
+
+<h1>Films disponibles par genre</h1>
+
+<form asp-action="Available" method="get" class="d-flex gap-2 mb-3" style="max-width: 520px;">
+    <select name="genreId" class="form-select"
+            asp-items="@(new SelectList(Model.Genres, nameof(Genre.Id), nameof(Genre.Name), Model.GenreId))"></select>
+    <select name="version" class="form-select">
+        <option value="" selected="@(!tropTot)">Version normale</option>
+        <option value="tropTot" selected="@tropTot">ToList() trop tôt</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Afficher</button>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th><a asp-action="Available" asp-route-genreId="@Model.GenreId" asp-route-version="@(tropTot ? "tropTot" : null)" asp-route-sortOrder="@NextSort("name")">Nom</a></th>
+            <th>Genre</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model.Movies)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a></td>
+                <td>@movie.Genre?.Name</td>
+            </tr>
+        }
+        @if (!Model.Movies.Any())
+        {
+            <tr><td colspan="2" class="text-center text-muted">Aucun film disponible dans ce genre.</td></tr>
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Pagination">
+    <ul class="pagination">
+        <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+            <a class="page-link" asp-action="Available" asp-route-genreId="@Model.GenreId" asp-route-version="@(tropTot ? "tropTot" : null)"
+               asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page - 1)">&laquo; Précédent</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+        <li class="page-item @(Model.HasNext ? "" : "disabled")">
+            <a class="page-link" asp-action="Available" asp-route-genreId="@Model.GenreId" asp-route-version="@(tropTot ? "tropTot" : null)"
+               asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page + 1)">Suivant &raquo;</a>
+        </li>
+    </ul>
+</nav>
+
+@if (Model.Sql is not null)
+{
+    <h2 class="h5 mt-4">SQL généré (ToQueryString)</h2>
+    <pre class="border rounded p-3 bg-light" style="white-space: pre-wrap;">@Model.Sql</pre>
+}
+@if (Model.SqlToListTropTot is not null)
+{
+    <h2 class="h5 mt-4">SQL généré avec ToList() trop tôt</h2>
+    <pre class="border rounded p-3 bg-light" style="white-space: pre-wrap;">@Model.SqlToListTropTot</pre>
+}

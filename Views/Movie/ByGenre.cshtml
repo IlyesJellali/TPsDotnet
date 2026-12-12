@@ -1,0 +1,32 @@
+@model MovieByGenreViewModel
+
+@{
+    ViewData["Title"] = "Films par genre";
+}
+
+<h1>Films par genre</h1>
+
+<form asp-action="ByGenre" method="get" class="d-flex gap-2 mb-4" style="max-width: 420px;">
+    <select name="genreId" class="form-select"
+            asp-items="@(new SelectList(Model.Genres, nameof(Genre.Id), nameof(Genre.Name), Model.GenreId))">
+        <option value="">-- Choisir un genre --</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Afficher</button>
+</form>
+
+@if (Model.GenreId.HasValue)
+{
+    <ul class="list-group" style="max-width: 420px;">
+        @foreach (var movie in Model.Movies)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a>
+                <span class="text-muted">@(movie.IsAvailable ? "disponible" : "loué")</span>
+            </li>
+        }
+        @if (!Model.Movies.Any())
+        {
+            <li class="list-group-item text-muted">Aucun film dans ce genre.</li>
+        }
+    </ul>
+}

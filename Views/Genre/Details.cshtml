@@ -1,0 +1,23 @@
+@model Genre
+
+@{
+    ViewData["Title"] = Model.Name;
+    var movies = (List<Movie>)ViewBag.Movies;
+}
+
+<h1>@Model.Name</h1>
+
+<ul class="list-group mb-3" style="max-width: 420px;">
+    @foreach (var movie in movies)
+    {
+        <li class="list-group-item">
+            <a asp-controller="Movie" asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a>
+        </li>
+    }
+    @if (!movies.Any())
+    {
+        <li class="list-group-item text-muted">Aucun film dans ce genre.</li>
+    }
+</ul>
+
+<a asp-action="Index">Retour à la liste</a>

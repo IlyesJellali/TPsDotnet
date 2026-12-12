@@ -6,14 +6,18 @@
 
 <h1>Genres</h1>
 
-<p>
-    <a class="btn btn-primary" asp-action="Create">Nouveau genre</a>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a class="btn btn-primary" asp-action="Create">Nouveau genre</a>
+    </p>
+}
 
 <table class="table table-striped align-middle">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(m => m.Name)</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -21,6 +25,14 @@
         {
             <tr>
                 <td>@item.Name</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@item.Id">Films</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <text> | </text><a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <text> | </text><a asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                    }
+                </td>
             </tr>
         }
     </tbody>

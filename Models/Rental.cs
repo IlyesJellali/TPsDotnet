@@ -14,5 +14,8 @@ namespace AspCoreCinemaTP4.Models
         public Customer? Customer { get; set; }
 
         public DateTime RentedAt { get; set; }
+
+        // null tant que le film n'est pas rendu (on garde l'historique)
+        public DateTime? ReturnedAt { get; set; }
     }
 }

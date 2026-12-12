@@ -11,9 +11,12 @@
 
 <h1>Films</h1>
 
-<p>
-    <a class="btn btn-primary" asp-action="Create">Nouveau film</a>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a class="btn btn-primary" asp-action="Create">Nouveau film</a>
+    </p>
+}
 
 <table class="table table-striped align-middle">
     <thead>
@@ -51,9 +54,12 @@
                     }
                 </td>
                 <td class="text-end">
-                    <a asp-action="Details" asp-route-id="@item.Id">Détails</a> |
-                    <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                    <a asp-action="Details" asp-route-id="@item.Id">Détails</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <text> | </text><a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <text> | </text><a asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                    }
                 </td>
             </tr>
         }

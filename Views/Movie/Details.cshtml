@@ -19,23 +19,27 @@
 </div>
 
 @* bouton Louer seulement si le film est disponible *@
-@if (Model.Movie.IsAvailable)
+@if (!Model.Movie.IsAvailable)
 {
-    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="d-flex gap-2 mb-3" style="max-width: 480px;">
-        <select name="customerId" class="form-select" asp-items="@(new SelectList(Model.Customers, nameof(Customer.Id), nameof(Customer.Name)))">
-            <option value="0">-- Choisir un client --</option>
-        </select>
+    <p class="text-muted">Ce film est actuellement loué.</p>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post" class="mb-3">
         <button type="submit" class="btn btn-success">Louer</button>
     </form>
 }
 else
 {
-    <p class="text-muted">Ce film est actuellement loué.</p>
+    <p><a asp-area="Identity" asp-page="/Account/Login">Connectez-vous</a> pour louer ce film.</p>
 }
 
 <p>
-    <a asp-action="Edit" asp-route-id="@Model.Movie.Id">Modifier</a> |
-    <a asp-action="Reservations" asp-route-id="@Model.Movie.Id">Réservations</a> |
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Movie.Id">Modifier</a> <text>|</text>
+        <a asp-action="Reservations" asp-route-id="@Model.Movie.Id">Réservations</a> <text>|</text>
+    }
     <a asp-action="Index">Retour à la liste</a>
 </p>
 

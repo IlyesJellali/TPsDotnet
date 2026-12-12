@@ -8,5 +8,6 @@ namespace AspCoreCinemaTP4.ViewModels
         public string MovieName { get; set; } = string.Empty;
         public string CustomerName { get; set; } = string.Empty;
         public DateTime RentedAt { get; set; }
+        public DateTime? ReturnedAt { get; set; }
     }
 }

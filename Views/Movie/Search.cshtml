@@ -1,0 +1,49 @@
+@model MovieSearchViewModel
+
+@{
+    ViewData["Title"] = "Recherche";
+}
+
+<h1>Recherche de films</h1>
+
+<form asp-action="Search" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-4">
+        <label class="form-label" for="keyword">Mot-clé</label>
+        <input id="keyword" name="keyword" value="@Model.Keyword" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="genreId">Genre</label>
+        <select id="genreId" name="genreId" class="form-select"
+                asp-items="@(new SelectList(Model.Genres, nameof(Genre.Id), nameof(Genre.Name), Model.GenreId))">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <div class="col-md-3 form-check ms-2">
+        <input id="onlyAvailable" name="onlyAvailable" type="checkbox" value="true" class="form-check-input" checked="@Model.OnlyAvailable" />
+        <label class="form-check-label" for="onlyAvailable">Disponibles seulement</label>
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-primary">Chercher</button>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Nom</th><th>Genre</th><th>Disponible</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model.Results)
+        {
+            <tr>
+                <td>@movie.Name</td>
+                <td>@movie.Genre?.Name</td>
+                <td>@(movie.IsAvailable ? "Oui" : "Loué")</td>
+                <td class="text-end"><a asp-action="Details" asp-route-id="@movie.Id">Détails</a></td>
+            </tr>
+        }
+        @if (!Model.Results.Any())
+        {
+            <tr><td colspan="4" class="text-center text-muted">Aucun film trouvé.</td></tr>
+        }
+    </tbody>
+</table>

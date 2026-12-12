@@ -1,49 +1,52 @@
 using AspCoreCinemaTP4.Models;
-using Microsoft.Extensions.Options;
+using AspCoreCinemaTP4.Repositories;
+using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 
 namespace AspCoreCinemaTP4.Services
 {
-    // moyenne et nombre d'avis d'un film
-    public record ReviewSummary(double? Average, int Count);
-
-    // accès aux avis dans MongoDB (singleton dans Program.cs)
-    public class ReviewService
+    public class ReviewService : IReviewService
     {
-        private readonly IMongoCollection<MovieReview> _reviews;
+        private readonly IReviewRepository _reviews;
+        private readonly IMovieRepository _movies;
 
-        public ReviewService(IOptions<MongoSettings> options)
+        public ReviewService(IReviewRepository reviews, IMovieRepository movies)
         {
-            var settings = options.Value;
-
-            var clientSettings = MongoClientSettings.FromConnectionString(settings.ConnectionString);
-            // 2 secondes max si MongoDB n'est pas lancé (30 s par défaut)
-            clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(2);
-
-            var client = new MongoClient(clientSettings);
-            _reviews = client
-                .GetDatabase(settings.DatabaseName)
-                .GetCollection<MovieReview>(settings.ReviewsCollection);
+            _reviews = reviews;
+            _movies = movies;
         }
 
-        // tous les avis d'un film, du plus récent au plus ancien
-        public Task<List<MovieReview>> GetByMovieAsync(int movieId) =>
-            _reviews.Find(r => r.MovieId == movieId)
-                    .SortByDescending(r => r.CreatedAt)
-                    .ToListAsync();
-
-        // ajoute un avis
-        public Task AddAsync(MovieReview review) => _reviews.InsertOneAsync(review);
-
-        // moyenne des notes calculée par MongoDB ($match puis $group avec $avg)
-        public async Task<ReviewSummary> GetSummaryAsync(int movieId)
+        public async Task<ServiceResult> AddAsync(int movieId, string? author, int rating, string? comment, string? tags)
         {
-            var result = await _reviews.Aggregate()
-                .Match(r => r.MovieId == movieId)
-                .Group(r => r.MovieId, g => new { Average = g.Average(r => r.Rating), Count = g.Count() })
-                .FirstOrDefaultAsync();
+            // pas de clé étrangère avec SQL Server, donc on vérifie que le film existe
+            if (!await _movies.Query().AnyAsync(m => m.Id == movieId))
+                return ServiceResult.Fail("Ce film n'existe pas.");
 
-            return result is null ? new ReviewSummary(null, 0) : new ReviewSummary(result.Average, result.Count);
+            author = author?.Trim();
+            if (string.IsNullOrEmpty(author) || rating is < 1 or > 5)
+                return ServiceResult.Fail("Un avis nécessite un auteur et une note entre 1 et 5.");
+
+            var review = new MovieReview
+            {
+                MovieId = movieId,
+                Author = author,
+                Rating = rating,
+                Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
+                Tags = (tags ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList()
+            };
+
+            try
+            {
+                await _reviews.AddAsync(review);
+                return ServiceResult.Ok();
+            }
+            catch (Exception ex) when (ex is MongoException or TimeoutException)
+            {
+                return ServiceResult.Fail("Impossible d'enregistrer l'avis : MongoDB est injoignable.");
+            }
         }
     }
 }

@@ -1,60 +1,24 @@
-using AspCoreCinemaTP4.Data;
-using AspCoreCinemaTP4.Models;
 using AspCoreCinemaTP4.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MongoDB.Driver;
 
 namespace AspCoreCinemaTP4.Controllers
 {
     // avis des clients, enregistrés dans MongoDB
     public class ReviewController : Controller
     {
-        private readonly CatalogDbContext _db;
-        private readonly ReviewService _reviews;
+        private readonly IReviewService _reviews;
 
-        public ReviewController(CatalogDbContext db, ReviewService reviews)
-        {
-            _db = db;
-            _reviews = reviews;
-        }
+        public ReviewController(IReviewService reviews) => _reviews = reviews;
 
         // POST: /Review/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int movieId, string? author, int rating, string? comment, string? tags)
         {
-            // pas de clé étrangère avec SQL Server, donc on vérifie que le film existe
-            if (!await _db.Movies.AnyAsync(m => m.Id == movieId)) return NotFound();
+            var result = await _reviews.AddAsync(movieId, author, rating, comment, tags);
 
-            author = author?.Trim();
-            if (string.IsNullOrEmpty(author) || rating is < 1 or > 5)
-            {
-                TempData["Error"] = "Un avis nécessite un auteur et une note entre 1 et 5.";
-                return RedirectToAction("Details", "Movie", new { id = movieId });
-            }
-
-            var review = new MovieReview
-            {
-                MovieId = movieId,
-                Author = author,
-                Rating = rating,
-                Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
-                Tags = (tags ?? string.Empty)
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList()
-            };
-
-            try
-            {
-                await _reviews.AddAsync(review);
-                TempData["Success"] = "Avis ajouté.";
-            }
-            catch (Exception ex) when (ex is MongoException or TimeoutException)
-            {
-                TempData["Error"] = "Impossible d'enregistrer l'avis : MongoDB est injoignable.";
-            }
+            if (result.Success) TempData["Success"] = "Avis ajouté.";
+            else TempData["Error"] = result.Error;
 
             return RedirectToAction("Details", "Movie", new { id = movieId });
         }
