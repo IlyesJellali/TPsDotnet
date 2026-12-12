@@ -115,7 +115,7 @@ Dans un troisième contexte, `AppIdentityDbContext`, avec sa propre base `Cinema
 
 ### Tables AspNet* et colonne City
 
-`dotnet ef database update --context AppIdentityDbContext` a créé la base `CinemaIdentityDbTp4` avec les 7 tables d'Identity : `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetRoleClaims`, `AspNetUserLogins` et `AspNetUserTokens`. Extrait du SQL exécuté par la migration `InitIdentity`, avec nos deux colonnes en plus :
+`dotnet ef database update --context AppIdentityDbContext` a créé la base `CinemaIdentityDbTp4` avec les 7 tables d'Identity : `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetRoleClaims`, `AspNetUserLogins` et `AspNetUserTokens`. Les tables et les colonnes de `AspNetUsers` (dont `City` en nvarchar(100) et `CustomerId` en int) se voient sur cette [capture](captures/01-tables-aspnet.png), prise avec `sqlcmd`. Extrait du SQL exécuté par la migration `InitIdentity`, avec nos deux colonnes en plus :
 
 ```sql
 CREATE TABLE [AspNetUsers] (
