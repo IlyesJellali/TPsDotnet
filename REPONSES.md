@@ -61,7 +61,7 @@ INNER JOIN [Genres] AS [g] ON [m0].[GenreId] = [g].[Id]
 ORDER BY [m0].[Name], [m0].[Id]
 ```
 
-La pagination est la ligne `OFFSET @p ROWS FETCH NEXT @p2 ROWS ONLY` : `Skip(10)` devient `OFFSET 10` et `Take(5)` devient `FETCH NEXT 5`. Le filtre, le tri et la pagination sont faits par SQL Server, et seuls les 5 films de la page arrivent dans l'application. (Le SQL s'affiche aussi en bas de la page `/Movie/Available` en développement.)
+La pagination est la ligne `OFFSET @p ROWS FETCH NEXT @p2 ROWS ONLY` : `Skip(10)` devient `OFFSET 10` et `Take(5)` devient `FETCH NEXT 5`. Le filtre, le tri et la pagination sont faits par SQL Server, et seuls les 5 films de la page arrivent dans l'application. (Le SQL s'affiche aussi en bas de la page `/Movie/Available` en développement : [capture](captures/11-sql-requete4.png).)
 
 ### Version avec ToList() trop tôt
 
@@ -79,7 +79,7 @@ FROM [Movies] AS [m]
 INNER JOIN [Genres] AS [g] ON [m].[GenreId] = [g].[Id]
 ```
 
-Il n'y a plus de `WHERE`, ni de `ORDER BY`, ni de `OFFSET/FETCH`. Tant qu'on reste sur un `IQueryable`, l'exécution est différée : EF Core construit la requête et ne l'envoie qu'au `ToListAsync()` final, donc tout se retrouve dans le SQL. `ToList()` force l'exécution immédiate : toute la table `Movies` (avec les genres) est chargée en mémoire, puis le `Where`, le `OrderBy` et le `Skip/Take` sont faits en C# (LINQ to Objects). Le résultat affiché est le même, mais avec beaucoup de films c'est beaucoup plus lent et ça consomme de la mémoire. On peut comparer les deux sur `/Movie/Available` en choisissant « ToList() trop tôt ».
+Il n'y a plus de `WHERE`, ni de `ORDER BY`, ni de `OFFSET/FETCH`. Tant qu'on reste sur un `IQueryable`, l'exécution est différée : EF Core construit la requête et ne l'envoie qu'au `ToListAsync()` final, donc tout se retrouve dans le SQL. `ToList()` force l'exécution immédiate : toute la table `Movies` (avec les genres) est chargée en mémoire, puis le `Where`, le `OrderBy` et le `Skip/Take` sont faits en C# (LINQ to Objects). Le résultat affiché est le même, mais avec beaucoup de films c'est beaucoup plus lent et ça consomme de la mémoire. On peut comparer les deux sur `/Movie/Available` en choisissant « ToList() trop tôt » ([capture](captures/12-sql-tolist-trop-tot.png)).
 
 ### Q4. Historique des locations sur deux contextes
 
@@ -112,6 +112,22 @@ Dans un troisième contexte, `AppIdentityDbContext`, avec sa propre base `Cinema
 ### CustomerId sans clé étrangère
 
 `ApplicationUser` est dans la base Identity et `Customer` dans la base des locations. Une clé étrangère SQL ne peut référencer qu'une table de la même base, donc `CustomerId` est une simple colonne `int` (référence logique, comme `Rental.MovieId` au TP3). C'est le code qui garantit le lien (création à l'inscription, puis vérification à la location).
+
+### Tables AspNet* et colonne City
+
+`dotnet ef database update --context AppIdentityDbContext` a créé la base `CinemaIdentityDbTp4` avec les 7 tables d'Identity : `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetRoleClaims`, `AspNetUserLogins` et `AspNetUserTokens`. Extrait du SQL exécuté par la migration `InitIdentity`, avec nos deux colonnes en plus :
+
+```sql
+CREATE TABLE [AspNetUsers] (
+    [Id] nvarchar(450) NOT NULL,
+    [City] nvarchar(100) NULL,
+    [CustomerId] int NULL,
+    [UserName] nvarchar(256) NULL,
+    [Email] nvarchar(256) NULL,
+    ...
+    CONSTRAINT [PK_AspNetUsers] PRIMARY KEY ([Id])
+);
+```
 
 ### Q7. Inverser UseAuthentication() et UseAuthorization()
 
@@ -201,14 +217,14 @@ Cette faille s'appelle IDOR (Insecure Direct Object Reference), qui fait partie 
 
 | N° | Scénario | Résultat attendu | Capture |
 |---|---|---|---|
-| 1 | Anonyme ouvre le catalogue | Liste affichée, pas de lien « Mes locations » | |
-| 2 | Anonyme tente /Rental/MesLocations | Redirection vers la connexion | |
-| 3 | Inscription avec ville | Utilisateur + client créés | |
-| 4 | Client loue un film disponible | Location créée, film indisponible | |
-| 5 | Même client loue le même film | Refus avec message métier | |
-| 6 | Client tente Genre/Create | Accès refusé | |
-| 7 | Admin crée un genre | Succès | |
-| 8 | Admin ouvre la liste des utilisateurs | E-mails et villes affichés | |
+| 1 | Anonyme ouvre le catalogue | Liste affichée, pas de lien « Mes locations » | [capture](captures/03-scenario1-catalogue.png) |
+| 2 | Anonyme tente /Rental/MesLocations | Redirection vers la connexion | [capture](captures/04-scenario2-redirection.png) |
+| 3 | Inscription avec ville | Utilisateur + client créés | [capture](captures/05-scenario3-inscription.png) |
+| 4 | Client loue un film disponible | Location créée, film indisponible | [capture](captures/06-scenario4-location.png) |
+| 5 | Même client loue le même film | Refus avec message métier | [capture](captures/07-scenario5-refus.png) |
+| 6 | Client tente Genre/Create | Accès refusé | [capture](captures/08-scenario6-acces-refuse.png) |
+| 7 | Admin crée un genre | Succès | [capture](captures/09-scenario7-genre-cree.png) |
+| 8 | Admin ouvre la liste des utilisateurs | E-mails et villes affichés | [capture](captures/10-scenario8-utilisateurs.png) |
 
 ## Ce qui n'a pas marché et comment je l'ai résolu
 
