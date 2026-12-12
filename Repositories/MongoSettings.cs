@@ -1,4 +1,4 @@
-namespace AspCoreCinemaTP4.Services
+namespace AspCoreCinemaTP4.Repositories
 {
     // section MongoDb de appsettings.json
     public class MongoSettings
