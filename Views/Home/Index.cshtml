@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="my-4">
+    <h1 class="display-6">TP4 &ndash; Architecture en couches et Identity</h1>
+    <p class="text-muted">Location de films : un utilisateur connecté loue un film, l'administrateur gère le catalogue.</p>
+
+    <div class="list-group">
+        <a class="list-group-item list-group-item-action" asp-controller="Movie" asp-action="Index">Catalogue des films</a>
+        <a class="list-group-item list-group-item-action" asp-controller="Genre" asp-action="Index">Genres</a>
+    </div>
+</div>

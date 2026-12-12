@@ -1,0 +1,98 @@
+@model MovieIndexViewModel
+
+@{
+    ViewData["Title"] = "Films";
+
+    // 1er clic : tri croissant, 2e clic : décroissant
+    string NextSort(string column) => Model.SortOrder == column ? column + "_desc" : column;
+    string Arrow(string column) =>
+        Model.SortOrder == column ? " ▲" : (Model.SortOrder == column + "_desc" ? " ▼" : "");
+}
+
+<h1>Films</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Nouveau film</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@NextSort("id")" asp-route-pageSize="@Model.PageSize">ID@(Arrow("id"))</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@NextSort("name")" asp-route-pageSize="@Model.PageSize">Nom@(Arrow("name"))</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@NextSort("genre")" asp-route-pageSize="@Model.PageSize">Genre@(Arrow("genre"))</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@NextSort("available")" asp-route-pageSize="@Model.PageSize">Disponible@(Arrow("available"))</a>
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Movies)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.Genre?.Name</td>
+                <td>
+                    @if (item.IsAvailable)
+                    {
+                        <span class="badge text-bg-success">Oui</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Loué</span>
+                    }
+                </td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@item.Id">Détails</a> |
+                    <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Movies.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">Aucun film.</td></tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <nav aria-label="Pagination">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">&laquo; Précédent</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @Model.Page / @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Suivant &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="text-muted">
+        @Model.TotalCount film(s) &ndash; par page :
+        @foreach (var size in new[] { 5, 10, 20 })
+        {
+            if (size == Model.PageSize)
+            {
+                <strong>@size</strong>
+            }
+            else
+            {
+                <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-pageSize="@size">@size</a>
+            }
+        }
+    </div>
+</div>

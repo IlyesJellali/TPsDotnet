@@ -1,0 +1,120 @@
+@model MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<h1>Détails du film</h1>
+
+<div class="card mb-4" style="max-width: 480px;">
+    <div class="card-body">
+        <p class="mb-1"><strong>ID :</strong> @Model.Movie.Id</p>
+        <p class="mb-1"><strong>Nom :</strong> @Model.Movie.Name</p>
+        <p class="mb-1"><strong>Genre :</strong> @Model.Movie.Genre?.Name</p>
+        <p class="mb-0">
+            <strong>Disponible :</strong>
+            @(Model.Movie.IsAvailable ? "Oui" : "Non (loué)")
+        </p>
+    </div>
+</div>
+
+@* bouton Louer seulement si le film est disponible *@
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="d-flex gap-2 mb-3" style="max-width: 480px;">
+        <select name="customerId" class="form-select" asp-items="@(new SelectList(Model.Customers, nameof(Customer.Id), nameof(Customer.Name)))">
+            <option value="0">-- Choisir un client --</option>
+        </select>
+        <button type="submit" class="btn btn-success">Louer</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">Ce film est actuellement loué.</p>
+}
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Movie.Id">Modifier</a> |
+    <a asp-action="Reservations" asp-route-id="@Model.Movie.Id">Réservations</a> |
+    <a asp-action="Index">Retour à la liste</a>
+</p>
+
+<hr />
+
+<h2 class="h4">Avis clients <small class="text-muted">(MongoDB)</small></h2>
+
+@if (Model.ReviewCount > 0 && Model.AverageRating is double average)
+{
+    <p class="fs-5">
+        Note moyenne : <strong>@average.ToString("0.0") / 5</strong>
+        <small class="text-muted">(@Model.ReviewCount avis)</small>
+    </p>
+}
+
+@if (Model.ReviewsError is not null)
+{
+    <div class="alert alert-warning">@Model.ReviewsError</div>
+}
+else if (Model.Reviews.Count == 0)
+{
+    <p class="text-muted">Aucun avis pour le moment.</p>
+}
+else
+{
+    foreach (var review in Model.Reviews)
+    {
+        // on garde la note entre 0 et 5 sinon new string plante
+        var stars = Math.Clamp(review.Rating, 0, 5);
+        <div class="border rounded p-3 mb-2">
+            <div>
+                <strong>@review.Author</strong>
+                <span class="text-warning">@(new string('★', stars))<span class="text-muted">@(new string('☆', 5 - stars))</span></span>
+                <small class="text-muted ms-2">@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+            @if (!string.IsNullOrEmpty(review.Comment))
+            {
+                <div>@review.Comment</div>
+            }
+            @foreach (var tag in review.Tags)
+            {
+                <span class="badge text-bg-light border">@tag</span>
+            }
+            @* champs en plus de l'avis *@
+            @if (review.Extra is not null)
+            {
+                foreach (var field in review.Extra)
+                {
+                    <span class="badge text-bg-info">@field.Name : @field.Value</span>
+                }
+            }
+        </div>
+    }
+}
+
+@if (Model.ReviewsError is null)
+{
+    <h3 class="h5 mt-4">Donner un avis</h3>
+    <form asp-controller="Review" asp-action="Create" method="post" class="row g-2" style="max-width: 640px;">
+        <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+        <div class="col-md-6">
+            <input name="author" class="form-control" placeholder="Votre nom" required maxlength="100" />
+        </div>
+        <div class="col-md-6">
+            <select name="rating" class="form-select">
+                @for (var i = 5; i >= 1; i--)
+                {
+                    <option value="@i">@i / 5</option>
+                }
+            </select>
+        </div>
+        <div class="col-12">
+            <textarea name="comment" class="form-control" rows="2" placeholder="Commentaire" maxlength="1000"></textarea>
+        </div>
+        <div class="col-12">
+            <input name="tags" class="form-control" placeholder="Étiquettes séparées par des virgules (ex : culte, à revoir)" />
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary">Publier l'avis</button>
+        </div>
+    </form>
+}
