@@ -23,6 +23,7 @@ namespace AspCoreCinemaTP4.Services
         Task<List<Movie>> GetNeverRentedMoviesAsync();
         Task<double> GetAverageRentalsPerCustomerAsync();
 
-        Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId);
+        // Q11 : ownerCustomerId = null pour l'admin (il voit tout)
+        Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId, int? ownerCustomerId);
     }
 }

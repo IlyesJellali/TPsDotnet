@@ -194,11 +194,17 @@ namespace AspCoreCinemaTP4.Services
             return await countsPerCustomer.AverageAsync();
         }
 
-        public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId)
+        // Q11 : le filtre sur le client est fait ici, pas seulement dans la vue
+        public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId, int? ownerCustomerId)
         {
-            var rental = await _rentals.Query()
+            var query = _rentals.Query()
                 .Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Id == rentalId);
+                .Where(r => r.Id == rentalId);
+
+            if (ownerCustomerId.HasValue)
+                query = query.Where(r => r.CustomerId == ownerCustomerId.Value);
+
+            var rental = await query.FirstOrDefaultAsync();
             if (rental is null) return null;
 
             var movie = await _movies.Query().FirstOrDefaultAsync(m => m.Id == rental.MovieId);

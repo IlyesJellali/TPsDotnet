@@ -55,10 +55,17 @@ namespace AspCoreCinemaTP4.Controllers
             return View(vm);
         }
 
-        // GET: /Rental/Details/5
+        // GET: /Rental/Details/5 (Q11 : on vérifie que la location appartient bien à l'utilisateur)
         public async Task<IActionResult> Details(int id)
         {
-            var vm = await _rentals.GetRentalDetailsAsync(id);
+            int? ownerId = null;
+            if (!User.IsInRole(Roles.Admin))
+            {
+                ownerId = await _customers.FindCustomerIdAsync(_userManager.GetUserId(User)!);
+                if (ownerId is null) return NotFound();
+            }
+
+            var vm = await _rentals.GetRentalDetailsAsync(id, ownerId);
             return vm is null ? NotFound() : View(vm);
         }
 
