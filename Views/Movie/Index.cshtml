@@ -1,7 +1,7 @@
 @model MovieIndexViewModel
 
 @{
-    ViewData["Title"] = "Films";
+    ViewData["Title"] = "Liste des Films";
 
     // 1er clic : tri croissant, 2e clic : décroissant
     string NextSort(string column) => Model.SortOrder == column ? column + "_desc" : column;
@@ -9,7 +9,7 @@
         Model.SortOrder == column ? " ▲" : (Model.SortOrder == column + "_desc" ? " ▼" : "");
 }
 
-<h1>Films</h1>
+<h1>Liste des Films</h1>
 
 <p>
     <a class="btn btn-primary" asp-action="Create">Nouveau film</a>
@@ -24,6 +24,7 @@
             <th>
                 <a asp-action="Index" asp-route-sortOrder="@NextSort("name")" asp-route-pageSize="@Model.PageSize">Nom@(Arrow("name"))</a>
             </th>
+            <th>Image</th>
             <th>
                 <a asp-action="Index" asp-route-sortOrder="@NextSort("genre")" asp-route-pageSize="@Model.PageSize">Genre@(Arrow("genre"))</a>
             </th>
@@ -38,7 +39,10 @@
         {
             <tr>
                 <td>@item.Id</td>
-                <td>@item.Name</td>
+                @* le nom du film mène vers ses détails (TP1 Q7) *@
+                <td><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                @* pas encore de vraie affiche, on met un cadre vide à la place *@
+                <td><div class="poster poster-sm"></div></td>
                 <td>@item.Genre?.Name</td>
                 <td>
                     @if (item.IsAvailable)
@@ -59,7 +63,7 @@
         }
         @if (!Model.Movies.Any())
         {
-            <tr><td colspan="5" class="text-center text-muted">Aucun film.</td></tr>
+            <tr><td colspan="6" class="text-center text-muted">Aucun film.</td></tr>
         }
     </tbody>
 </table>

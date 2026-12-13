@@ -29,3 +29,30 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* TP1 Q7 : cadres pour les affiches des films (pas d'images pour l'instant) */
+.poster {
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  background-color: #f8f9fa;
+}
+
+.poster-sm {
+  width: 40px;
+  height: 54px;
+}
+
+.poster-lg {
+  width: 180px;
+  height: 260px;
+  flex-shrink: 0;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.movie-details {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
